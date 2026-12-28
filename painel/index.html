@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de Comando</title>
+<meta name="claude:search" content="Central de controle pessoal de projetos. Um quadro de 100 quadrados se preenche conforme os ganhos chegam perto de uma meta em reais. A pessoa acompanha andamento, próximo passo e rendimento de cada projeto e registra ganhos, custos avulsos ou mensais, tarefas, ideias e um diário, com o lucro calculado. Visual preto e branco com um campo verde-menta. Também chamado de painel, dashboard ou controle de projetos, ganhos e custos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--card:light-dark(#fff,#151515);--soft:light-dark(#f3f3f1,#1d1d1d);--ink:light-dark(#0b0b0b,#f3f3f3);--mut:light-dark(#595959,#a6a6a6);--line:light-dark(#dededb,#2e2e2e);--field:light-dark(#b8f5d0,#151515);--fink:light-dark(#0b0b0b,#b8f5d0);--pri:light-dark(#0b0b0b,#b8f5d0);--priink:light-dark(#fff,#0b0b0b);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:1.15rem;white-space:nowrap}
+h2{font-size:2.1rem;line-height:1.05}
+h3{font-size:1.15rem;line-height:1.25}
+.mut{color:var(--mut)}.peq{font-size:.88rem}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;padding:8px 16px;font-weight:500}
+button:hover{border-color:currentColor}
+.p{background:var(--pri);color:var(--priink);border-color:var(--pri)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header>div,main{max-width:1120px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+header>div{display:flex;align-items:center;gap:16px;min-height:68px}
+nav{display:flex;gap:2px;margin-inline:auto}
+nav button{border:0;color:var(--mut);padding:8px 12px;display:flex;align-items:center;gap:6px}
+nav button:hover{color:var(--ink)}
+nav svg{display:none}
+nav [aria-selected=true]{color:var(--ink);background:var(--soft)}
+main{padding-block:24px 72px}
+#aviso{color:var(--bad)}#aviso:not(:empty){margin-bottom:16px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 20px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filtros button{border-radius:99px;font-size:.92rem;padding:6px 14px}
+.filtros [aria-pressed=true]{background:var(--pri);color:var(--priink);border-color:var(--pri)}
+input:not([type=checkbox]),textarea,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px}
+textarea{resize:vertical;display:block}
+.rapido{display:flex;gap:8px;margin-bottom:20px}
+.rapido input{flex:1}
+#bGanho,#bApp{flex:none}
+/* meta */
+.heroi{background:var(--field);color:var(--fink);border-radius:20px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.heroi .txt{display:flex;flex-direction:column;align-items:flex-start}
+.num{font-size:clamp(2.6rem,7.6vw,5rem);font-weight:700;line-height:1;margin:6px 0 10px;white-space:nowrap;letter-spacing:-.045em}
+.num.longo{font-size:clamp(2.1rem,5.6vw,3.9rem)}
+.heroi dl{display:flex;gap:12px 32px;flex-wrap:wrap;margin:24px 0}
+.heroi dt{font-size:.88rem}.heroi dd{margin:0;font:700 1.35rem "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.heroi button:not(.p){border-color:currentColor}
+.quadro{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.6vw,6px);width:100%;max-width:380px;justify-self:end}
+.quadro i{aspect-ratio:1;border-radius:22%;background:color-mix(in srgb,var(--fink) 13%,transparent);overflow:hidden;display:flex;align-items:flex-end}
+.quadro i::after{content:"";width:100%;height:var(--h,0%);background:var(--fink)}
+.quadro p{grid-column:1/-1;font-size:.88rem;margin-top:6px}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,64px);margin-top:40px}
+.grade>section>h3{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.larga{grid-column:1/-1}
+.par{display:flex;justify-content:space-between;gap:12px;margin:14px 0 6px}
+.par span:last-child{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.trilho{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.trilho i{display:block;height:100%;background:var(--pri);border-radius:4px}
+.meses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:200px;margin-top:14px}
+.meses div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.82rem;color:var(--mut)}
+.meses i{display:block;background:var(--pri);border-radius:4px 4px 0 0;width:min(70%,36px);margin:4px auto 0}
+.meses b{font-weight:400;border-top:1px solid var(--line);padding-top:6px}
+.trilho+.trilho{margin-top:4px}.trilho .custo,.meses .custo,.leg .custo{background:var(--mut)}
+.meses div>span{white-space:nowrap}.meses div>div{flex-direction:row;align-items:flex-end;justify-content:center;gap:2px}.meses div>div i{margin:4px 0 0;width:min(36%,22px)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--mut);margin-top:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--pri);margin-right:6px}
+.resumo{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;margin:4px 0 28px}.resumo b{display:block;font:700 1.5rem "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+/* listas */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+.card:hover,.item:hover{border-color:var(--mut)}
+.abre{all:unset;cursor:pointer;font:inherit;letter-spacing:inherit}
+.abre::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.abre:focus-visible::after{outline:2px solid var(--pri);outline-offset:2px}
+.card button:not(.abre),.item input{position:relative;z-index:1}
+.st{display:flex;align-items:center;gap:7px;font-size:.88rem;color:var(--mut)}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--mut)}
+.st.on::before{background:var(--pri);border-color:var(--pri)}
+.st.fim::before{background:var(--mut)}
+.prox{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.94rem}
+.prox small{display:block;font-size:.82rem;color:var(--mut)}
+.pe{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:4px}
+.pe button{flex:none}
+.pe b{display:block;font:700 1.3rem "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.itens{list-style:none;margin:0;padding:0}
+.item{position:relative;display:flex;align-items:flex-start;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.item>div{flex:1}.item p{white-space:pre-wrap}
+.item>b{flex:none;font-variant-numeric:tabular-nums;font-weight:600}
+.item .abre{font-weight:500}
+.item input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--mut);border-radius:7px;cursor:pointer;display:grid;place-items:center}
+.item input::before{content:"";position:absolute;inset:-10px}
+.item input:checked{background:var(--pri);border-color:var(--pri)}
+.item input:checked::after{content:"";width:6px;height:11px;border:solid var(--priink);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.feito .abre{text-decoration:line-through;color:var(--mut)}
+.mes{display:flex;justify-content:space-between;gap:12px;margin:28px 0 2px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.mes:first-child{margin-top:0}
+.mes h3::first-letter{text-transform:uppercase}
+.vazio{background:var(--soft);border-radius:16px;padding:36px 24px;text-align:center;display:grid;gap:8px;justify-items:center}
+.vazio button{margin-top:8px}
+details{margin-top:24px}summary{cursor:pointer;min-height:44px;color:var(--mut)}
+/* janela */
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);padding:24px;overflow:auto}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog h2{font-size:1.5rem;margin-bottom:18px}
+dialog form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:.92rem;font-weight:500}
+.dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fim-form{display:flex;gap:8px;margin-top:6px}
+.fim-form .del{margin-right:auto;color:var(--bad)}
+#dErro{color:var(--bad);font-size:.92rem}#dErro:empty{display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px)}
+#toast button{border:0;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){
+ h1{margin-right:auto}
+ nav{position:fixed;inset:auto 0 0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ nav button{flex-direction:column;gap:2px;font-size:.8125rem;padding:6px 0}
+ nav svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ main{padding-bottom:120px}#toast{bottom:92px}
+}
+@media(max-width:600px){
+ .heroi,.grade{grid-template-columns:minmax(0,1fr)}.quadro{max-width:none;justify-self:stretch}
+ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0;max-height:92%}
+}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Painel de Comando</h1>
+<nav id="abas" role="tablist" aria-label="Seções"></nav>
+<button id="bApp" type="button" hidden>Instalar</button>
+<button id="bGanho" class="p" type="button" >Registrar</button>
+</div></header>
+<main>
+<div id="aviso" role="alert"></div>
+<div id="topo"></div>
+<div id="lista" class="mut">Carregando…</div>
+</main>
+<dialog id="dlg" aria-labelledby="dTit"><h2 id="dTit"></h2><form id="f"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const META_PADRAO=10000000; // centavos: R$ 100.000,00
+const STATUS=["Em andamento","Ideia","Pausado","Concluído"];
+const ABAS={
+ meta:["Meta",'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'],
+ projetos:["Projetos",'<rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="9" rx="2"/>'],
+ ganhos:["Finanças",'<path d="M4 20V13M10 20V9M16 20V12M22 20V4"/>'],
+ tarefas:["Tarefas",'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>'],
+ notas:["Notas",'<path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5"/>']
+};
+// Campos de cada coleção: nome, rótulo, tipo
+const F={
+ meta:{novo:"Ajustar meta",campos:[["valor","Valor da meta (R$)","dinheiro"],["inicio","Contar a partir de (opcional)","data"],["prazo","Prazo (opcional)","data"],["base","O que conta para a meta",["Ganhos","Lucro (ganhos menos custos)"]]]},
+ projetos:{novo:"Novo projeto",edita:"Editar projeto",campos:[["titulo","Nome"],["status","Status",STATUS],["andamento","Andamento em % (opcional)","pct"],["proximo","Próximo passo"],["texto","Sobre o projeto","area"]]},
+ ganhos:{novo:"Registrar ganho",edita:"Editar ganho",campos:[["valor","Valor recebido (R$)","dinheiro"],["projetoId","Projeto","projeto"],["data","Data (vazio = hoje)","data"],["texto","Observação (opcional)"]]},
+ custos:{novo:"Registrar custo",edita:"Editar custo",campos:[["texto","Com o que você gastou"],["valor","Valor pago (R$)","dinheiro"],["projetoId","Projeto","projeto"],["data","Data (vazio = hoje)","data"],["repete","Repete",["Uma vez","Todo mês"]],["fim","Última cobrança (vazio = continua)","data"]]},
+ tarefas:{novo:"Nova tarefa",edita:"Editar tarefa",campos:[["titulo","O que precisa ser feito"],["quem","Para quem",["Eu","Ultron"]],["texto","Detalhes","area"]]},
+ ideias:{novo:"Nova ideia",edita:"Editar ideia",campos:[["titulo","Ideia em uma frase"],["texto","Detalhes","area"]]},
+ diario:{novo:"Novo registro",edita:"Editar registro",campos:[["titulo","O que foi feito"],["projeto","Projeto"],["texto","Detalhes","area"]]}
+};
+const COLECOES=["config","projetos","ganhos","custos","tarefas","ideias","diario"];
+const $=s=>document.querySelector(s);
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k.filter(x=>x!=null&&x!==false));return e};
+const botao=(n,fn,c)=>{const b=el("button",c,n);b.type="button";b.onclick=fn;return b};
+const abre=(t,fn)=>botao(t||"Sem título",fn,"abre");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hoje=()=>iso(new Date());
+const dataBR=s=>String(s||"").split("-").reverse().join("/");
+const reais=c=>(c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const curto=c=>c>=100000?(c/100000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil":Math.round(c/100).toLocaleString("pt-BR");
+const cent=g=>Number.isFinite(+g.valor)?Math.round(+g.valor):0;
+const soma=l=>l.reduce((t,g)=>t+cent(g),0);
+// Aceita 1500, 1.500, 1500,50, 1.500,50 e 1500.50; devolve centavos ou null
+function lerDinheiro(t){
+ let s=String(t).replace(/r\$|\s/gi,"");
+ if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)||/^\d+,\d{1,2}$/.test(s))s=s.replace(/\./g,"").replace(",",".");
+ if(!/^\d+(\.\d{1,2})?$/.test(s))return null;
+ const c=Math.round(+s*100);return c>0&&c<=1e13?c:null;
+}
+let db=null,aba="meta",sub="ideias",filtroP="Todos",filtroG="*",filtroT="tudo",dados={},falhou={},jan=null,relogio;
+const erro=m=>$("#aviso").textContent=m||"";
+const meta=()=>({valor:META_PADRAO,inicio:"",prazo:"",base:"Ganhos",...(dados.config||[]).find(d=>d.id==="meta")});
+const projeto=id=>(dados.projetos||[]).find(p=>p.id===id);
+const nomeProjeto=g=>g.projetoId?(projeto(g.projetoId)?.titulo||g.projetoNome||"Projeto excluído"):"Sem projeto";
+// Um custo mensal vira um lançamento por mês, da primeira data até hoje (ou até a última cobrança)
+function lancamentos(c){
+ if(c.repete!=="Todo mês")return [c];
+ const [a,m,d]=String(c.data).split("-").map(Number),ate=c.fim&&c.fim<hoje()?c.fim:hoje(),r=[];
+ if(!a||!m||!d)return [c];
+ for(let k=0;k<1200;k++){const x=iso(new Date(a,m-1+k,Math.min(d,new Date(a,m+k,0).getDate())));if(x>ate)break;r.push({...c,data:x})}
+ return r;
+}
+const custos=()=>dados.custos.flatMap(lancamentos);
+const novoId=()=>"i"+Date.now()+Math.random().toString(36).slice(2,6);
+const recente=(a,b)=>String(b.criado).localeCompare(String(a.criado));
+
+function aviso(txt,rot,fn){
+ clearTimeout(relogio);const t=$("#toast");t.replaceChildren(el("span","",txt));
+ t.style.paddingBlock=fn?"":"12px";t.style.paddingRight=fn?"":"18px";
+ if(fn)t.append(botao(rot,()=>{t.hidden=true;fn()}));
+ t.hidden=false;relogio=setTimeout(()=>t.hidden=true,fn?8000:2500);
+}
+const tenta=p=>{erro();return p.catch(()=>erro("Não consegui salvar a mudança. Tente de novo."))};
+function excluir(col,item){
+ const {id,...d}=item;
+ tenta(db.doc(col+"/"+id).delete().then(()=>aviso("Excluído","Desfazer",()=>tenta(db.doc(col+"/"+id).set(d)))));
+}
+
+/* janela de edição */
+function opcoes(c,atual,extra){
+ const v=atual??c.value,ops=[...extra,...(dados.projetos||[]).map(p=>new Option(p.titulo,p.id))];
+ if(v&&!ops.some(o=>o.value===v))ops.push(new Option("Projeto excluído",v));
+ c.replaceChildren(...ops);c.value=v;
+}
+const semProjeto=()=>[new Option("Sem projeto","")];
+function janela(col,item,valores){
+ if(!db||(col==="meta"&&!dados.config)){erro("Os dados ainda estão carregando.");return}
+ const def=F[col],f=$("#f"),id=item?.id||null;jan={col,id};
+ $("#dTit").textContent=id&&def.edita?def.edita:def.novo;f.replaceChildren();
+ let dupla=null;
+ if(!id&&(col==="ganhos"||col==="custos"))f.append(filtros([["ganhos","Ganho"],["custos","Custo"]],col,k=>janela(k,null,Object.fromEntries(new FormData(f)))));
+ for(const [n,rot,tipo] of def.campos){
+  let c;
+  if(Array.isArray(tipo))c=el("select","",...tipo.map(o=>new Option(o,o)));
+  else if(tipo==="projeto"){c=el("select");opcoes(c,item?.projetoId||"",semProjeto())}
+  else c=el(tipo==="area"?"textarea":"input");
+  if(tipo==="area")c.rows=3;
+  if(tipo==="data")c.type="date";
+  if(tipo==="data"&&n!=="prazo"&&n!=="fim")c.max=hoje();
+  if(tipo==="dinheiro"){c.inputMode="decimal";c.placeholder="Ex.: 1.500,00"}
+  if(tipo==="pct"){c.type="number";c.min=0;c.max=100;c.step=1;c.inputMode="numeric"}
+  c.name=n;c.id="c-"+col+"-"+n;c.autocomplete="off";c.required=n==="titulo"||tipo==="dinheiro"||(col==="custos"&&n==="texto");
+  const x=item?.[n];
+  if(x!=null&&x!=="")c.value=tipo==="dinheiro"?(cent(item)/100).toLocaleString("pt-BR",{minimumFractionDigits:2}):n==="quem"&&x==="Claude"?"Ultron":x;
+  const l=el("label","",rot,c);
+  if(["status","andamento","inicio","prazo"].includes(n)){if(!dupla){dupla=el("div","dois");f.append(dupla)}dupla.append(l)}else f.append(l);
+ }
+ for(const [n,x] of Object.entries(valores||{})){const c=f.elements[n];if(!c)continue;if(n==="projetoId")opcoes(c,x,semProjeto());else c.value=x}
+ if(col==="custos"){
+  const nota=el("p","mut peq","Para encerrar uma assinatura sem perder o histórico, preencha a última cobrança."),ver=()=>f.elements.fim.parentElement.hidden=nota.hidden=f.elements.repete.value!=="Todo mês";
+  f.append(nota);f.elements.repete.onchange=ver;ver();
+ }
+ const e=el("div");e.id="dErro";e.setAttribute("role","alert");f.append(e);
+ const s=el("button","p","Salvar"),fim=el("div","fim-form");
+ if(id&&col!=="meta")fim.append(botao("Excluir",()=>{const i=(dados[col]||[]).find(i=>i.id===id);fechar();if(i)excluir(col,i)},"del"));
+ const canc=botao("Cancelar",fechar);if(!fim.children.length)canc.style.marginLeft="auto";
+ fim.append(canc,s);f.append(fim);
+ if(!$("#dlg").open)$("#dlg").showModal();
+ f.elements.namedItem(col==="custos"?"texto":def.campos[0][0]).focus();
+}
+function fechar(){jan=null;$("#dlg").close()}
+$("#dlg").addEventListener("close",()=>jan=null);
+$("#f").onsubmit=async e=>{
+ e.preventDefault();
+ const f=e.target,v=Object.fromEntries(new FormData(f)),minha=jan,b=f.querySelector(".p"),E=m=>{if(jan===minha)$("#dErro").textContent=m;else erro(m)};
+ if(!minha)return;const {col,id}=minha;E("");
+ if("titulo" in v&&!(v.titulo=v.titulo.trim()))return E("Escreva um título.");
+ if("valor" in v&&(v.valor=lerDinheiro(v.valor))===null)return E("Não entendi o valor. Escreva como 1500 ou 1.500,00.");
+ if("andamento" in v)v.andamento=v.andamento===""?null:+v.andamento;
+ if(col==="custos"){
+  if(!(v.texto=v.texto.trim()))return E("Escreva com o que você gastou.");
+  if(v.repete!=="Todo mês")v.fim="";
+  if(v.fim&&v.fim<(v.data||hoje()))return E("A última cobrança precisa ser depois da primeira.");
+ }
+ if(col==="ganhos"||col==="custos"){
+  v.data=v.data||hoje();
+  const a=(dados[col]||[]).find(g=>g.id===id);
+  v.projetoNome=projeto(v.projetoId)?.titulo||(a&&a.projetoId===v.projetoId&&a.projetoNome)||"";
+ }
+ if(col==="meta"&&v.inicio&&v.prazo&&v.prazo<v.inicio)return E("O prazo precisa ser depois do início.");
+ b.disabled=true;
+ try{
+  if(col==="meta")await db.doc("config/meta").set(v);
+  else if(id)await db.doc(col+"/"+id).update(v);
+  else await db.doc(col+"/"+novoId()).set({...v,criado:new Date().toISOString()});
+  if(jan===minha)fechar();aviso(!id&&col==="ganhos"?"Ganho de "+reais(v.valor)+" registrado":!id&&col==="custos"?"Custo de "+reais(v.valor)+" registrado":"Salvo");
+ }catch(x){E("Não consegui salvar. O texto continua aqui.");b.disabled=false}
+};
+const ganhar=(id,col)=>janela(col||"ganhos",null,id?{projetoId:id}:null);
+$("#bGanho").onclick=()=>ganhar("",aba==="ganhos"&&filtroT==="custos"?"custos":"ganhos");
+
+/* navegação */
+function ir(k,semHash){
+ aba=k;erro();if(!semHash&&location.hash!=="#"+k)location.hash=k;
+ abas();topo();lista();scrollTo(0,0);
+}
+function abas(){
+ $("#abas").replaceChildren(...Object.entries(ABAS).map(([k,[n,ic]])=>{
+  const b=botao("",()=>{ir(k);$("#aba-"+k).focus()});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ic+"</svg>";b.append(n);
+  b.id="aba-"+k;b.setAttribute("role","tab");b.setAttribute("aria-selected",k===aba);return b}));
+}
+function filtros(ops,atual,fn){
+ const d=el("div","filtros");
+ for(const [k,n] of ops){const b=botao(n,()=>{for(const x of d.children)x.setAttribute("aria-pressed",x===b);fn(k)});b.setAttribute("aria-pressed",k===atual);d.append(b)}
+ return d;
+}
+function rapido(col,rot,extra){
+ const f=el("form","rapido"),i=el("input"),b=el("button","p","Adicionar");i.id="r-"+col;i.placeholder=rot;i.setAttribute("aria-label",rot);i.autocomplete="off";f.append(i,b);
+ f.onsubmit=async e=>{e.preventDefault();const t=i.value.trim();if(!t||!db||b.disabled)return;b.disabled=true;
+  try{erro();await db.doc(col+"/"+novoId()).set({titulo:t,texto:"",...extra,criado:new Date().toISOString()});if(i.value.trim()===t)i.value=""}
+  catch(x){erro("Não consegui salvar. O texto continua no campo.")}b.disabled=false;i.focus()};
+ return f;
+}
+function topo(){
+ const T=$("#topo"),cab=(t,b)=>el("div","topo",el("h2","",t),b);T.replaceChildren();
+ if(aba==="projetos")T.append(cab("Projetos",botao("Novo projeto",()=>janela("projetos"))),filtros(["Todos",...STATUS].map(s=>[s,s]),filtroP,k=>{filtroP=k;lista()}));
+ if(aba==="ganhos"){
+  const s=el("select");s.id="filtro-ganhos";s.setAttribute("aria-label","Filtrar por projeto");s.style.width="auto";s.style.maxWidth="100%";
+  opcoes(s,filtroG,[new Option("Todos os projetos","*"),...semProjeto()]);s.onchange=()=>{filtroG=s.value;lista()};T.append(cab("Finanças",s),filtros([["tudo","Tudo"],["ganhos","Ganhos"],["custos","Custos"]],filtroT,k=>{filtroT=k;lista()}));
+ }
+ if(aba==="tarefas")T.append(cab("Tarefas"),rapido("tarefas","O que precisa ser feito?",{quem:"Eu"}));
+ if(aba==="notas"){
+  const R=el("div"),troca=()=>R.replaceChildren(sub==="ideias"?rapido("ideias","Qual é a ideia?",{}):rapido("diario","O que foi feito?",{projeto:""}));troca();
+  T.append(cab("Notas"),filtros([["ideias","Ideias"],["diario","Diário"]],sub,k=>{sub=k;troca();lista()}),R);
+ }
+}
+
+/* telas */
+function trilho(pct,rot){
+ const i=el("i"),t=el("div","trilho",i);pct=Math.max(0,Math.min(100,+pct||0));i.style.width=pct+"%";
+ if(rot){t.setAttribute("role","progressbar");t.setAttribute("aria-label",rot);t.setAttribute("aria-valuenow",Math.round(pct))}return t;
+}
+const par=(a,b)=>el("div","par",el("span","",a),el("span","",b));
+const vazio=(t,s,b)=>el("div","vazio",el("h3","",t),el("p","mut",s),b);
+const item=(...k)=>el("li","item",...k);
+
+function telaMeta(){
+ const m=meta(),alvo=cent(m)||META_PADRAO,h=hoje();
+ const dentro=g=>(!m.inicio||g.data>=m.inicio)&&(!m.prazo||g.data<=m.prazo),conta=dados.ganhos.filter(dentro),gastos=custos().filter(dentro);
+ const lucro=String(m.base).startsWith("Lucro"),tg=soma(conta),tc=soma(gastos),total=lucro?tg-tc:tg,pct=Math.max(0,total/alvo*100),falta=Math.max(0,alvo-total);
+ const p=(pct>=100?Math.floor(pct):Math.floor(pct*10)/10).toLocaleString("pt-BR")+"%";
+ const dl=el("dl"),dado=(a,b)=>dl.append(el("div","",el("dt","",a),el("dd","",b)));
+ dado("Concluído",p);dado(falta?"Faltam":"Situação",falta?reais(falta):"Meta batida!");
+ if(tc||lucro){dado("Custos",reais(tc));lucro?dado("Ganhos",reais(tg)):dado("Lucro",reais(tg-tc))}
+ let nota=null;
+ if(m.prazo&&falta){
+  const [a,b]=m.prazo.split("-").map(Number),[c,d]=h.split("-").map(Number),n=(a-c)*12+b-d+1;
+  if(m.prazo<h)nota="O prazo terminou em "+dataBR(m.prazo)+".";
+  else dado("Por mês até "+dataBR(m.prazo),reais(Math.ceil(falta/n/100)*100));
+ }
+ const v=reais(total),Q=el("div","quadro");
+ for(let i=0;i<100;i++){const q=el("i");q.style.setProperty("--h",Math.max(0,Math.min(1,pct-i))*100+"%");Q.append(q)}
+ Q.append(el("p","","Cada quadrado vale "+reais(Math.round(alvo/100))));
+ const H=el("section","heroi",el("div","txt",el("p","",(lucro?"Lucro ":"Ganho ")+(m.inicio?"desde "+dataBR(m.inicio):"até agora")),el("p","num"+(v.length>10?" longo":""),v),el("p","","da meta de "+reais(alvo)),dl,nota&&el("p","peq",nota),
+  el("div","acoes",botao("Ajustar meta",()=>janela("meta",meta())))),Q);
+ const G=el("div","grade");
+ if(conta.length||gastos.length){
+  const por=new Map(),pega=k=>{if(!por.has(k))por.set(k,{g:[],c:[]});return por.get(k)};
+  for(const g of conta)pega(g.projetoId||"").g.push(g);for(const c of gastos)pega(c.projetoId||"").c.push(c);
+  const A=el("section","",el("h3","","Lucro por projeto")),ls=[...por.values()].map(l=>({n:nomeProjeto(l.g[0]||l.c[0]),g:soma(l.g),c:soma(l.c)})).sort((a,b)=>b.g-b.c-a.g+a.c),mx=Math.max(...ls.map(l=>Math.max(l.g,l.c)),1);
+  for(const l of ls){A.append(par(l.n,reais(l.g-l.c)),trilho(l.g/mx*100));if(l.c){const t=trilho(l.c/mx*100);t.firstChild.className="custo";A.append(t,el("p","mut peq",reais(l.g)+" de ganhos, "+reais(l.c)+" de custos"))}}
+  const agora=new Date(),ms=[5,4,3,2,1,0].map(k=>{const d=new Date(agora.getFullYear(),agora.getMonth()-k,1),ch=iso(d).slice(0,7),no=l=>soma(l.filter(g=>String(g.data).startsWith(ch)));
+   return{rot:d.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""),longo:d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),g:no(conta),c:no(gastos)}});
+  const max=Math.max(...ms.map(x=>Math.max(x.g,x.c)),1),M=el("div","meses");
+  for(const x of ms){const i=el("i"),j=el("i","custo"),l=x.g-x.c,c=el("div","",el("span","",x.g||x.c?(l<0?"−":"")+curto(Math.abs(l)):""),el("div","",i,tc?j:null),el("b","",x.rot));
+   i.style.height=x.g/max*140+"px";j.style.height=x.c/max*140+"px";c.title=x.longo+": "+reais(x.g)+" de ganhos, "+reais(x.c)+" de custos";M.append(c)}
+  G.append(A,el("section","",el("h3","",tc?"Ganhos e custos nos últimos 6 meses":"Ganhos nos últimos 6 meses"),M,tc&&el("div","leg",el("span","",el("i"),"Ganhos"),el("span","",el("i","custo"),"Custos"),el("span","","Número: lucro do mês"))));
+ }
+ const ativos=dados.projetos.filter(p=>p.status==="Em andamento").sort(recente),abertas=dados.tarefas.filter(t=>!t.feito).sort(recente);
+ const P=el("section",abertas.length?"":"larga",el("h3","","Próximos passos"));
+ P.append(ativos.length?el("ul","itens",...ativos.map(p=>item(el("div","",abre(p.titulo,()=>janela("projetos",p)),el("p","mut",p.proximo||"Defina o próximo passo")),p.andamento!=null&&el("b","",p.andamento+"%")))):el("p","mut par","Nenhum projeto em andamento."));
+ G.append(P);
+ if(abertas.length){
+  const S=el("section","",el("h3","","Tarefas abertas"),el("ul","itens",...abertas.slice(0,5).map(linhaTarefa)));
+  if(abertas.length>5){const b=botao("Ver todas ("+abertas.length+")",()=>ir("tarefas"));b.style.marginTop="14px";S.append(b)}G.append(S);
+ }
+ return [H,G];
+}
+function linhaTarefa(t){
+ const c=el("input");c.type="checkbox";c.id="t-"+t.id;c.checked=!!t.feito;c.setAttribute("aria-label","Concluir: "+t.titulo);
+ c.onchange=()=>tenta(db.doc("tarefas/"+t.id).update({feito:c.checked}).catch(x=>{c.checked=!c.checked;throw x}));
+ const l=item(c,el("div","",abre(t.titulo,()=>janela("tarefas",t)),t.texto&&el("p","mut peq",t.texto)),t.quem&&t.quem!=="Eu"&&el("span","mut peq","Ultron"));if(t.feito)l.classList.add("feito");return l;
+}
+function telaProjetos(){
+ const l=dados.projetos.filter(p=>filtroP==="Todos"||p.status===filtroP).sort((a,b)=>STATUS.indexOf(a.status)-STATUS.indexOf(b.status)||recente(a,b));
+ if(!l.length)return [filtroP==="Todos"?vazio("Nenhum projeto ainda","Adicione o primeiro para acompanhar andamento e ganhos.",botao("Novo projeto",()=>janela("projetos"),"p")):vazio("Nada em “"+filtroP+"”","Nenhum projeto está com este status.")];
+ return [el("div","cards",...l.map(p=>{
+  const g=soma(dados.ganhos.filter(g=>g.projetoId===p.id)),c=soma(custos().filter(c=>c.projetoId===p.id));
+  return el("article","card",el("span","st"+(p.status==="Em andamento"?" on":p.status==="Concluído"?" fim":""),p.status||"Sem status"),el("h3","",abre(p.titulo,()=>janela("projetos",p))),
+   p.texto&&el("p","mut peq",p.texto),p.proximo&&el("div","prox",el("small","","Próximo passo"),p.proximo),
+   p.andamento!=null&&el("div","",par("Andamento",p.andamento+"%"),trilho(p.andamento,"Andamento de "+p.titulo)),
+   el("div","pe",el("div","",el("span","mut peq",c?"Lucro":"Já rendeu"),el("b","",reais(g-c)),c?el("span","mut peq",reais(g)+" de ganhos, "+reais(c)+" de custos"):null),botao("Registrar",()=>ganhar(p.id))))}))];
+}
+function telaGanhos(){
+ const doProjeto=g=>filtroG==="*"||(g.projetoId||"")===filtroG,gs=dados.ganhos.filter(doProjeto),cs=custos().filter(doProjeto);
+ const l=[...(filtroT==="custos"?[]:gs.map(g=>({...g,col:"ganhos"}))),...(filtroT==="ganhos"?[]:cs.map(g=>({...g,col:"custos"})))].sort((a,b)=>String(b.data).localeCompare(String(a.data))||recente(a,b));
+ const col=filtroT==="custos"?"custos":"ganhos",saldo=l=>l.reduce((t,g)=>t+(g.col==="custos"?-cent(g):cent(g)),0);
+ if(!l.length)return [vazio(filtroT==="custos"?"Nenhum custo registrado":filtroT==="ganhos"?"Nenhum ganho registrado":"Nada registrado ainda",filtroT==="custos"?"Assinaturas, ferramentas e gastos avulsos entram aqui.":"Registre o que recebeu e o que gastou para ver o lucro.",botao(F[col].novo,()=>ganhar(filtroG==="*"?"":filtroG,col),"p"))];
+ const por=new Map();for(const g of l){const k=String(g.data).slice(0,7);por.set(k,[...(por.get(k)||[]),g])}
+ const tg=soma(gs),tc=soma(cs),bloco=(n,v)=>el("div","",el("span","mut",n),el("b","",reais(v)));
+ const r=filtroT==="tudo"?[el("p","mut","Lucro"),el("p","num",reais(tg-tc)),el("div","resumo",bloco("Ganhos",tg),bloco("Custos",tc))]:[el("p","mut",filtroT==="custos"?"Total gasto":"Total recebido"),el("p","num",reais(filtroT==="custos"?tc:tg)),el("div","resumo")];
+ const B=el("div");
+ for(const [k,xs] of por){
+  const [a,m]=k.split("-").map(Number),t=a&&m?new Date(a,m-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}):"Sem data";
+  B.append(el("div","mes",el("h3","",t),el("b","",reais(filtroT==="custos"?soma(xs):saldo(xs)))),el("ul","itens",...xs.map(g=>{
+   const custo=g.col==="custos",abrir=()=>janela(g.col,dados[g.col].find(x=>x.id===g.id));
+   return item(el("div","",abre(custo?g.texto:nomeProjeto(g),abrir),el("p","mut peq",[dataBR(g.data),custo?nomeProjeto(g):g.texto,custo&&g.repete==="Todo mês"&&"todo mês"].filter(Boolean).join(" · "))),el("b",custo?"mut":"",(custo?"− ":"+ ")+reais(cent(g))));
+  })));
+ }
+ return [...r,B];
+}
+let feitasAbertas=false;
+function telaTarefas(){
+ const l=[...dados.tarefas].sort(recente),a=l.filter(t=>!t.feito),f=l.filter(t=>t.feito),r=[];
+ r.push(a.length?el("ul","itens",...a.map(linhaTarefa)):vazio(f.length?"Tudo feito":"Nenhuma tarefa","Escreva no campo acima e aperte Enter."));
+ if(f.length){const d=el("details","",el("summary","","Concluídas ("+f.length+")"),el("ul","itens",...f.map(linhaTarefa)));d.open=feitasAbertas;d.ontoggle=()=>feitasAbertas=d.open;r.push(d)}
+ return r;
+}
+function telaNotas(){
+ const l=[...dados[sub]].sort(recente);
+ if(!l.length)return [vazio(sub==="ideias"?"Nenhuma ideia guardada":"Diário vazio","Escreva no campo acima e aperte Enter.")];
+ return [el("ul","itens",...l.map(n=>{const q=n.criado?new Date(n.criado).toLocaleDateString("pt-BR"):"";
+  return item(el("div","",abre(n.titulo,()=>janela(sub,n)),n.texto&&el("p","mut",n.texto),el("p","mut peq",[q,n.projeto].filter(Boolean).join(" · "))))}))];
+}
+const TELAS={meta:[telaMeta,["config","ganhos","custos","projetos","tarefas"]],projetos:[telaProjetos,["projetos","ganhos","custos"]],ganhos:[telaGanhos,["projetos","ganhos","custos"]],tarefas:[telaTarefas,["tarefas"]],notas:[telaNotas,["ideias","diario"]]};
+function lista(){
+ if(!db)return;
+ const L=$("#lista"),[tela,precisa]=TELAS[aba];
+ if(precisa.some(k=>!dados[k])){L.className="mut";L.textContent=precisa.some(k=>falhou[k])?"Os dados não carregaram. Recarregue a página para tentar de novo.":"Carregando…";return}
+ const foco=L.contains(document.activeElement)&&document.activeElement.id;
+ L.className="";L.replaceChildren(...tela());if(foco)document.getElementById(foco)?.focus();
+}
+function doHash(){
+ const k=location.hash.slice(1);
+ if(k==="ideias"||k==="diario"){sub=k;return "notas"}
+ return Object.hasOwn(ABAS,k)?k:"meta";
+}
+addEventListener("hashchange",()=>{const k=doHash();if(k!==aba)ir(k,true)});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({aba,sub,filtroP,filtroG,filtroT,jan,v:jan?Object.fromEntries(new FormData($("#f"))):null,r:$(".rapido input")?.value||""}));
+async function iniciar(antes){
+ antes=antes||{};aba=doHash();
+ if(Object.hasOwn(ABAS,antes.aba||"")){aba=antes.aba;if(["ideias","diario"].includes(antes.sub))sub=antes.sub;filtroP=antes.filtroP||"Todos";filtroG=antes.filtroG??"*";filtroT=["ganhos","custos"].includes(antes.filtroT)?antes.filtroT:"tudo"}
+ abas();topo();
+ if(antes.r&&$(".rapido input"))$(".rapido input").value=antes.r;
+ db=window.claude?await window.claude.use("db"):null;
+ if(!db){$("#lista").textContent="Abra o painel no claude.ai, com sua conta, para ver e salvar os dados.";return}
+ let volta=antes.jan&&Object.hasOwn(F,antes.jan.col)?antes:null;
+ for(const k of COLECOES){
+  const t=setTimeout(()=>{if(!dados[k]){falhou[k]=true;lista()}},10000);
+  db.collection(k).onSnapshot(s=>{clearTimeout(t);falhou[k]=false;dados[k]=s.docs.map(d=>({...d.data(),id:d.id}));
+    if(k==="projetos"){const c=$("#f").elements.projetoId,g=$("#filtro-ganhos");if(c)opcoes(c,null,semProjeto());if(g)opcoes(g,filtroG,[new Option("Todos os projetos","*"),...semProjeto()])}
+    lista();
+    if(volta&&dados.config&&dados.projetos){const a=volta;volta=null;if(!jan)janela(a.jan.col,a.jan.id?{id:a.jan.id}:null,a.v)}
+   },()=>{clearTimeout(t);falhou[k]=true;erro("Não consegui carregar uma parte dos dados.");lista()});
+ }
+}
+/* aplicativo do Windows: botão de instalar e ícone próprio */
+function icone(){
+ const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=256;
+ x.fillStyle="#0b0b0b";x.beginPath();x.roundRect(8,8,240,240,54);x.fill();
+ for(let i=0;i<9;i++){x.globalAlpha=i<5?1:.28;x.fillStyle="#b8f5d0";x.beginPath();x.roundRect(52+i%3*54,52+Math.floor(i/3)*54,44,44,10);x.fill()}
+ return c.toDataURL("image/png");
+}
+async function aplicativo(){
+ const d=window.claude?await window.claude.use("desktop"):null;if(!d)return;
+ if(d.app?.dock){d.app.dock.setIcon(icone()).catch(()=>{});return}
+ const b=$("#bApp"),mostra=e=>{const abrir=e==="installed"&&d.install.open;b.hidden=!(e==="available"||abrir);b.textContent=abrir?"Abrir app":"Instalar"};
+ if(!d.install)return;
+ mostra(await d.install.state());
+ b.onclick=async()=>{
+  try{
+   const e=await(b.textContent==="Abrir app"?d.install.open():d.install.request());
+   if(e==="installed"){mostra(e);aviso("Instalação em andamento")}
+   else if(e==="failed"||e==="unavailable")erro("Não consegui instalar ou abrir o aplicativo. Tente pelo menu do painel no app do Claude.");
+  }catch(x){erro("Não consegui instalar ou abrir o aplicativo. Tente de novo.")}
+ };
+}
+aplicativo().catch(()=>{});
+if(hot?.ready)hot.ready(iniciar);else iniciar(hot?.data);
+}
+</script>
+</body>
+</html>
